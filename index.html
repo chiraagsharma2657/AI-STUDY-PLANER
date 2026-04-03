@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Planner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(160deg, #0a0a1a 0%, #1a0a2e 30%, #0d1b3e 60%, #0a1628 100%);
+            min-height: 100vh;
+            color: #e8e8f0;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(2px 2px at 20% 30%, rgba(0, 210, 255, 0.3), transparent),
+                radial-gradient(2px 2px at 80% 20%, rgba(123, 47, 247, 0.3), transparent),
+                radial-gradient(2px 2px at 40% 70%, rgba(255, 107, 107, 0.2), transparent),
+                radial-gradient(2px 2px at 70% 80%, rgba(0, 230, 118, 0.2), transparent);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* HEADER */
+        .header {
+            position: relative;
+            text-align: center;
+            padding: 40px 20px 25px;
+            background: linear-gradient(135deg, rgba(123,47,247,0.15), rgba(0,210,255,0.1), rgba(255,107,107,0.08));
+            border-bottom: 2px solid;
+            border-image: linear-gradient(90deg, #7b2ff7, #00d2ff, #ff6b6b, #00e676) 1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00d2ff, #7b2ff7, #ff6b6b, #00e676);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 6s ease infinite;
+            margin-bottom: 6px;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header p { color: #9ca3c0; font-size: 1rem; font-weight: 300; }
+
+        /* CONTAINER */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 20px;
+        }
+
+        /* SECTION CARDS */
+        .section {
+            background: linear-gradient(135deg, rgba(20,25,50,0.9), rgba(15,20,45,0.95));
+            border-radius: 18px;
+            padding: 26px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(123,47,247,0.15);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            transition: border-color 0.3s;
+        }
+
+        .section:hover { border-color: rgba(0,210,255,0.25); }
+
+        .section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #00d2ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .icon { font-size: 1.3rem; }
+
+        /* FORMS */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full-width { grid-column: 1 / -1; }
+
+        .form-group label {
+            font-size: 0.82rem;
+            color: #8892b0;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 11px 15px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(123,47,247,0.2);
+            background: rgba(8,10,25,0.8);
+            color: #e0e0e0;
+            font-size: 0.93rem;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #00d2ff;
+            box-shadow: 0 0 15px rgba(0,210,255,0.15);
+        }
+
+        .form-group textarea { resize: vertical; min-height: 60px; }
+
+        /* BUTTONS */
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7b2ff7, #00d2ff);
+            color: white;
+            box-shadow: 0 4px 20px rgba(123,47,247,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(123,47,247,0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(123,47,247,0.15);
+            color: #00d2ff;
+            border: 1.5px solid rgba(0,210,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(123,47,247,0.25);
+            border-color: rgba(0,210,255,0.4);
+        }
+
+        .btn-danger {
+            background: rgba(255,68,68,0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255,68,68,0.2);
+            padding: 6px 14px;
+            font-size: 0.85rem;
+        }
+
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+
+        /* SUBJECT CHIPS */
+        .subject-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .subject-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: rgba(123,47,247,0.15);
+            border: 1px solid rgba(123,47,247,0.25);
+            font-size: 0.85rem;
+            color: #c8c8e0;
+        }
+
+        .subject-chip .remove {
+            cursor: pointer;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        .subject-chip .remove:hover { color: #ff4444; }
+
+        /* CLASS SELECTOR */
+        .class-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .class-chip {
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: rgba(8,10,25,0.8);
+            border: 1.5px solid rgba(123,47,247,0.2);
+            color: #9ca3c0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .class-chip:hover { border-color: #00d2ff; color: #e0e0e0; }
+
+        .class-chip.active {
+            background: linear-gradient(135deg, rgba(123,47,247,0.25), rgba(0,210,255,0.15));
+            border-color: #00d2ff;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(0,210,255,0.15);
+        }
+
+        /* TIME SELECTOR */
+        .time-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .time-chip {
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: rgba(8,10,25,0.8);
+            border: 1.5px solid rgba(123,47,247,0.2);
+            color: #9ca3c0;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.3s;
+        }
+
+        .time-chip:hover { border-color: #00d2ff; color: #e0e0e0; }
+
+        .time-chip.active {
+            background: linear-gradient(135deg, rgba(123,47,247,0.25), rgba(0,210,255,0.15));
+            border-color: #00d2ff;
+            color: #fff;
+        }
+
+        /* DIFFICULTY SELECTOR */
+        .diff-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+        .diff-chip {
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.83rem;
+            transition: all 0.3s;
+        }
+
+        .diff-chip.easy { background: rgba(0,200,100,0.12); border: 1px solid rgba(0,200,100,0.25); color: #66d9a0; }
+        .diff-chip.medium { background: rgba(255,167,38,0.12); border: 1px solid rgba(255,167,38,0.25); color: #ffa726; }
+        .diff-chip.hard { background: rgba(255,68,68,0.12); border: 1px solid rgba(255,68,68,0.25); color: #ff6b6b; }
+
+        .diff-chip.selected { box-shadow: 0 0 12px rgba(0,210,255,0.25); transform: scale(1.05); }
+
+        /* TABLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th {
+            background: rgba(123,47,247,0.15);
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 0.82rem;
+            color: #8892b0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(123,47,247,0.2);
+        }
+
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.9rem;
+        }
+
+        tr:hover td { background: rgba(0,210,255,0.04); }
+
+        /* SCHEDULE GRID */
+        .schedule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .day-card {
+            background: rgba(8,10,25,0.6);
+            border-radius: 14px;
+            border: 1px solid rgba(123,47,247,0.12);
+            overflow: hidden;
+            transition: border-color 0.3s, transform 0.2s;
+        }
+
+        .day-card:hover { border-color: rgba(0,210,255,0.3); transform: translateY(-2px); }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: rgba(123,47,247,0.08);
+            border-bottom: 1px solid rgba(123,47,247,0.1);
+        }
+
+        .day-name { font-weight: 600; font-size: 0.95rem; }
+        .day-total { font-size: 0.85rem; color: #00d2ff; font-weight: 500; }
+
+        .session-row {
+            display: grid;
+            grid-template-columns: 1.3fr 0.5fr 1.5fr 0.7fr;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            font-size: 0.88rem;
+        }
+
+        .session-row:last-child { border-bottom: none; }
+
+        .break-row {
+            padding: 6px 16px;
+            font-size: 0.78rem;
+            color: #ffa726;
+            font-style: italic;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-critical { background: rgba(255,68,68,0.2); color: #ff6b6b; border: 1px solid rgba(255,68,68,0.3); }
+        .badge-high { background: rgba(255,167,38,0.2); color: #ffa726; border: 1px solid rgba(255,167,38,0.3); }
+        .badge-medium { background: rgba(0,210,255,0.15); color: #00d2ff; border: 1px solid rgba(0,210,255,0.25); }
+        .badge-low { background: rgba(0,200,83,0.15); color: #00c853; border: 1px solid rgba(0,200,83,0.25); }
+        .badge-revision { background: rgba(156,39,176,0.2); color: #ce93d8; border: 1px solid rgba(156,39,176,0.3); }
+        .badge-test { background: rgba(233,30,99,0.2); color: #f48fb1; border: 1px solid rgba(233,30,99,0.3); }
+        .badge-exam { background: rgba(255,68,68,0.25); color: #ff6b6b; border: 1px solid rgba(255,68,68,0.4); }
+        .badge-break { background: rgba(255,167,38,0.12); color: #ffa726; border: 1px solid rgba(255,167,38,0.2); }
+
+        /* CHECKLIST */
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            font-size: 0.9rem;
+        }
+
+        .checklist-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #7b2ff7;
+            cursor: pointer;
+        }
+
+        .checklist-item.checked label { text-decoration: line-through; color: #666; }
+
+        .checklist-subject { font-weight: 600; color: #00d2ff; font-size: 0.95rem; margin: 14px 0 6px; }
+
+        /* REVISION TRACKER */
+        .revision-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .revision-card {
+            padding: 16px;
+            border-radius: 12px;
+            background: rgba(8,10,25,0.5);
+            border: 1px solid rgba(123,47,247,0.12);
+        }
+
+        .revision-card h4 { color: #00d2ff; font-size: 0.95rem; margin-bottom: 8px; }
+
+        .revision-dates { font-size: 0.85rem; color: #9ca3c0; line-height: 1.7; }
+
+        /* RESOURCES */
+        .resource-card {
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(8,10,25,0.5);
+            border: 1px solid rgba(123,47,247,0.12);
+            margin-bottom: 14px;
+        }
+
+        .resource-card h4 { color: #00d2ff; margin-bottom: 10px; }
+        .resource-list { list-style: none; font-size: 0.88rem; line-height: 1.8; color: #b0b8d0; }
+        .resource-list li::before { content: ''; margin-right: 8px; }
+
+        /* MOTIVATION BOX */
+        .motivation-box {
+            text-align: center;
+            padding: 30px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(123,47,247,0.12), rgba(0,210,255,0.08));
+            border: 1px solid rgba(123,47,247,0.2);
+            margin-top: 20px;
+        }
+
+        .motivation-box .emoji { font-size: 2.5rem; margin-bottom: 10px; }
+
+        .motivation-box .quote {
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #e0e0f0;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(123,47,247,0.15);
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            color: #8892b0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover { background: rgba(123,47,247,0.1); color: #e0e0e0; }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(123,47,247,0.2), rgba(0,210,255,0.1));
+            color: #fff;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* SUBJECT ADD ROW */
+        .add-subject-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* EXAM ENTRY */
+        .exam-entries { margin-top: 12px; }
+
+        .exam-entry {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .exam-entry select, .exam-entry input {
+            padding: 9px 12px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(123,47,247,0.2);
+            background: rgba(8,10,25,0.8);
+            color: #e0e0e0;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.88rem;
+        }
+
+        /* PROGRESS BAR */
+        .progress-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 4px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+
+        /* HIDDEN */
+        .hidden { display: none !important; }
+
+        /* RESPONSIVE */
+        @media (max-width: 700px) {
+            .header h1 { font-size: 1.8rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .schedule-grid { grid-template-columns: 1fr; }
+            .session-row { grid-template-columns: 1fr 1fr; gap: 4px; font-size: 0.82rem; }
+        }
+
+        /* STEP INDICATOR */
+        .steps {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 24px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            background: rgba(8,10,25,0.8);
+            border: 2px solid rgba(123,47,247,0.2);
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .step-item.active .step-circle {
+            background: linear-gradient(135deg, #7b2ff7, #00d2ff);
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .step-item.done .step-circle {
+            background: #00c853;
+            border-color: transparent;
+            color: #fff;
+        }
+
+        .step-label {
+            font-size: 0.82rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .step-item.active .step-label { color: #e0e0e0; }
+        .step-item.done .step-label { color: #00c853; }
+
+        .step-line {
+            width: 50px;
+            height: 2px;
+            background: rgba(123,47,247,0.15);
+            margin: 0 8px;
+        }
+
+        .step-item.done + .step-line { background: #00c853; }
+
+        /* SUMMARY BOX */
+        .summary-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .summary-stat {
+            text-align: center;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(8,10,25,0.5);
+            border: 1px solid rgba(123,47,247,0.1);
+        }
+
+        .summary-stat .num {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00d2ff, #7b2ff7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .summary-stat .label { font-size: 0.78rem; color: #8892b0; margin-top: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>AI Study Planner</h1>
+        <p>Smart, balanced, and stress-free study planning for Class 6-12</p>
+    </div>
+
+    <div class="container">
+
+        <!-- ==================== STEP 1: STUDENT DETAILS ==================== -->
+        <div id="step1">
+            <div class="steps">
+                <div class="step-item active"><div class="step-circle">1</div><span class="step-label">Your Details</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-circle">2</div><span class="step-label">Subjects</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-circle">3</div><span class="step-label">Exams</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-circle">4</div><span class="step-label">Study Plan</span></div>
+            </div>
+
+            <div class="section">
+                <h2><span class="icon">&#128075;</span> <span class="gradient-text">Hey there! Let's get to know you</span></h2>
+                <p style="color:#9ca3c0;margin-bottom:20px;font-size:0.92rem;">Tell us a bit about yourself so we can create the perfect study plan for you.</p>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" id="studentName" placeholder="e.g., Aarav, Priya...">
+                    </div>
+                    <div class="form-group">
+                        <label>Which class are you in?</label>
+                        <div class="class-chips" id="classChips">
+                            <div class="class-chip" onclick="selectClass(6)">6th</div>
+                            <div class="class-chip" onclick="selectClass(7)">7th</div>
+                            <div class="class-chip" onclick="selectClass(8)">8th</div>
+                            <div class="class-chip" onclick="selectClass(9)">9th</div>
+                            <div class="class-chip" onclick="selectClass(10)">10th</div>
+                            <div class="class-chip" onclick="selectClass(11)">11th</div>
+                            <div class="class-chip" onclick="selectClass(12)">12th</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Hours you can study daily</label>
+                        <input type="number" id="dailyHours" min="1" max="12" value="4" placeholder="e.g., 4">
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred study time</label>
+                        <div class="time-chips" id="timeChips">
+                            <div class="time-chip" onclick="selectTime(this,'morning')">&#127749; Morning</div>
+                            <div class="time-chip" onclick="selectTime(this,'afternoon')">&#9728;&#65039; Afternoon</div>
+                            <div class="time-chip" onclick="selectTime(this,'evening')">&#127751; Evening</div>
+                            <div class="time-chip" onclick="selectTime(this,'night')">&#127769; Night</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="justify-content:flex-end;">
+                    <button class="btn btn-secondary" onclick="loadDemo()">Load Demo</button>
+                    <button class="btn btn-primary" onclick="goToStep2()">Next: Add Subjects &#8594;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 2: SUBJECTS ==================== -->
+        <div id="step2" class="hidden">
+            <div class="steps">
+                <div class="step-item done"><div class="step-circle">&#10003;</div><span class="step-label">Your Details</span></div>
+                <div class="step-line"></div>
+                <div class="step-item active"><div class="step-circle">2</div><span class="step-label">Subjects</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-circle">3</div><span class="step-label">Exams</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-circle">4</div><span class="step-label">Study Plan</span></div>
+            </div>
+
+            <div class="section">
+                <h2><span class="icon">&#128218;</span> <span class="gradient-text">What subjects do you study?</span></h2>
+                <p style="color:#9ca3c0;margin-bottom:16px;font-size:0.92rem;">Add your subjects, their chapters, and mark which ones you find difficult.</p>
+
+                <div id="presetSubjects" style="margin-bottom:16px;">
+                    <label style="font-size:0.82rem;color:#8892b0;margin-bottom:6px;display:block;">Quick add common subjects:</label>
+                    <div id="presetChips" class="subject-chips"></div>
+                </div>
+
+                <div id="subjectsList"></div>
+
+                <div class="add-subject-row" style="flex-direction:column;gap:12px;">
+                    <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                        <div class="form-group" style="flex:2;">
+                            <label>Subject Name</label>
+                            <input type="text" id="newSubjectName" placeholder="e.g., Hindi, Social Science...">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label>Total Chapters</label>
+                            <input type="number" id="newSubjectChapters" min="1" value="10" placeholder="10">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label>Completed</label>
+                            <input type="number" id="newSubjectCompleted" min="0" value="0" placeholder="0">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label>Difficulty</label>
+                            <select id="newSubjectDiff">
+                                <option value="1">Easy</option>
+                                <option value="2">Moderate</option>
+                                <option value="3" selected>Medium</option>
+                                <option value="4">Hard</option>
+                                <option value="5">Very Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Topics / Chapter Names <span style="font-weight:400;text-transform:none;color:#666;">(comma separated, optional)</span></label>
+                        <textarea id="newSubjectTopics" rows="2" placeholder="e.g., Algebra, Geometry, Trigonometry, Statistics..."></textarea>
+                    </div>
+                    <button class="btn btn-secondary" onclick="addSubject()" style="align-self:flex-start;">+ Add Subject</button>
+                </div>
+
+                <div class="btn-group" style="justify-content:space-between;">
+                    <button class="btn btn-secondary" onclick="backToStep1()">&#8592; Back</button>
+                    <button class="btn btn-primary" onclick="goToStep3()">Next: Exam Dates &#8594;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 3: EXAMS ==================== -->
+        <div id="step3" class="hidden">
+            <div class="steps">
+                <div class="step-item done"><div class="step-circle">&#10003;</div><span class="step-label">Your Details</span></div>
+                <div class="step-line"></div>
+                <div class="step-item done"><div class="step-circle">&#10003;</div><span class="step-label">Subjects</span></div>
+                <div class="step-line"></div>
+                <div class="step-item active"><div class="step-circle">3</div><span class="step-label">Exams</span></div>
+                <div class="step-line"></div>
+                <div class="step-item"><div class="step-circle">4</div><span class="step-label">Study Plan</span></div>
+            </div>
+
+            <div class="section">
+                <h2><span class="icon">&#128197;</span> <span class="gradient-text">When are your exams?</span></h2>
+                <p style="color:#9ca3c0;margin-bottom:16px;font-size:0.92rem;">Set exam dates for each subject. We'll make sure you finish everything before the exam!</p>
+
+                <div id="examEntries" class="exam-entries"></div>
+
+                <div class="btn-group" style="justify-content:space-between;">
+                    <button class="btn btn-secondary" onclick="backToStep2()">&#8592; Back</button>
+                    <button class="btn btn-primary" onclick="generatePlan()">&#9889; Generate My Study Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== STEP 4: RESULTS ==================== -->
+        <div id="step4" class="hidden">
+            <div class="steps">
+                <div class="step-item done"><div class="step-circle">&#10003;</div><span class="step-label">Your Details</span></div>
+                <div class="step-line"></div>
+                <div class="step-item done"><div class="step-circle">&#10003;</div><span class="step-label">Subjects</span></div>
+                <div class="step-line"></div>
+                <div class="step-item done"><div class="step-circle">&#10003;</div><span class="step-label">Exams</span></div>
+                <div class="step-line"></div>
+                <div class="step-item active"><div class="step-circle">4</div><span class="step-label">Study Plan</span></div>
+            </div>
+
+            <!-- Summary -->
+            <div class="section">
+                <h2><span class="icon">&#128200;</span> <span class="gradient-text">Your Study Plan Summary</span></h2>
+                <p id="summaryGreeting" style="color:#9ca3c0;margin-bottom:14px;font-size:0.92rem;"></p>
+                <div class="summary-box" id="summaryBox"></div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="section">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('schedule',this)">&#128197; Daily Timetable</button>
+                    <button class="tab-btn" onclick="switchTab('weekly',this)">&#128203; Weekly Plan</button>
+                    <button class="tab-btn" onclick="switchTab('checklist',this)">&#9989; Checklist</button>
+                    <button class="tab-btn" onclick="switchTab('revision',this)">&#128257; Revision Tracker</button>
+                    <button class="tab-btn" onclick="switchTab('resources',this)">&#128218; Resources</button>
+                    <button class="tab-btn" onclick="switchTab('tips',this)">&#128161; Tips</button>
+                </div>
+
+                <div id="tab-schedule" class="tab-content active"></div>
+                <div id="tab-weekly" class="tab-content"></div>
+                <div id="tab-checklist" class="tab-content"></div>
+                <div id="tab-revision" class="tab-content"></div>
+                <div id="tab-resources" class="tab-content"></div>
+                <div id="tab-tips" class="tab-content"></div>
+            </div>
+
+            <!-- Motivation -->
+            <div class="motivation-box" id="motivationBox"></div>
+
+            <div class="btn-group" style="justify-content:center;margin-top:20px;">
+                <button class="btn btn-secondary" onclick="startOver()">&#8592; Start Over</button>
+                <button class="btn btn-primary" onclick="generatePlan()">&#128260; Regenerate Plan</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ====================== STATE ======================
+        let selectedClass = null;
+        let selectedTime = 'evening';
+        let subjects = [];
+        let generatedSchedule = [];
+
+        // ====================== PRESETS ======================
+        const subjectPresets = {
+            '6-8': ['Mathematics', 'Science', 'English', 'Hindi', 'Social Science', 'Sanskrit', 'Computer'],
+            '9-10': ['Mathematics', 'Science', 'English', 'Hindi', 'Social Science', 'Computer', 'Sanskrit'],
+            '11-12-science': ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'English', 'Computer Science', 'Physical Education'],
+            '11-12-commerce': ['Accountancy', 'Business Studies', 'Economics', 'Mathematics', 'English', 'Computer Science'],
+            '11-12-arts': ['History', 'Political Science', 'Geography', 'Economics', 'English', 'Hindi', 'Psychology'],
+        };
+
+        const youtubeChannels = {
+            'Mathematics': ['Maths by Shobhit Nirwan', 'Vedantu Math', 'Physics Wallah'],
+            'Science': ['Science by Shobhit Nirwan', 'Physics Wallah', 'Vedantu'],
+            'Physics': ['Physics Wallah', 'Mohit Tyagi', 'Vedantu JEE'],
+            'Chemistry': ['Physics Wallah', 'Unacademy Atoms', 'Vedantu JEE'],
+            'Biology': ['Physics Wallah', 'Vedantu NEET', 'Biology by Shuklaji'],
+            'English': ['Dear Sir English', 'Vedantu English', 'English by Shobhit Nirwan'],
+            'Hindi': ['Magnet Brains Hindi', 'Vedantu Hindi'],
+            'Social Science': ['Magnet Brains SST', 'Shobhit Nirwan SST', 'Vedantu SST'],
+            'History': ['Studyrate History', 'Vedantu Humanities'],
+            'Political Science': ['Studyrate Pol Sci', 'Vedantu Humanities'],
+            'Geography': ['Studyrate Geography', 'Khan Academy'],
+            'Economics': ['Economicology', 'Vedantu Commerce', 'Commerce Wallah'],
+            'Accountancy': ['Commerce Wallah', 'Vedantu Commerce', 'TS Grewal Solutions'],
+            'Business Studies': ['Commerce Wallah', 'Vedantu Commerce'],
+            'Computer Science': ['Apni Kaksha CS', 'CodeWithHarry', 'Jenny Lectures'],
+            'Computer': ['Magnet Brains Computer', 'Vedantu'],
+            'Sanskrit': ['Vedantu Sanskrit', 'Sanskrit by Nexa Classes'],
+            'Physical Education': ['KD Campus PE', 'Vedantu PE'],
+            'Psychology': ['Vedantu Psychology', 'Khan Academy Psychology'],
+        };
+
+        const studyTechniques = {
+            '6-8': 'Read the chapter, underline key points, make colorful short notes, and quiz yourself.',
+            '9-10': 'Focus on NCERT, solve back-exercise questions, practice diagrams, attempt sample papers.',
+            '11-12': 'Deep understanding first, then numericals/case studies. Use formula sheets, solve PYQs, take timed mock tests.',
+        };
+
+        const motivationalQuotes = [
+            "Small daily progress leads to big success. You can do this!",
+            "It's not about studying longer, it's about studying smarter. Keep going!",
+            "Every chapter you complete is a step closer to your dream score!",
+            "Believe in yourself. You've already come so far!",
+            "Consistency beats intensity. Show up every day, even for 30 minutes.",
+            "Your future self will thank you for the effort you put in today.",
+            "Don't compare your progress with others. Your journey is unique!",
+            "Mistakes are proof that you are trying. Keep learning!",
+            "One day at a time, one chapter at a time. You'll get there!",
+            "You are capable of amazing things. Trust the process!",
+        ];
+
+        // ====================== STEP NAVIGATION ======================
+        function selectClass(cls) {
+            selectedClass = cls;
+            document.querySelectorAll('.class-chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function selectTime(el, time) {
+            selectedTime = time;
+            document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function goToStep2() {
+            if (!selectedClass) { alert('Please select your class!'); return; }
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            renderPresetSubjects();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToStep1() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToStep3() {
+            if (!subjects.length) { alert('Please add at least one subject!'); return; }
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            renderExamEntries();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function backToStep2() {
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function startOver() {
+            subjects = [];
+            selectedClass = null;
+            selectedTime = 'evening';
+            document.getElementById('step4').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+            document.querySelectorAll('.class-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('active'));
+            document.getElementById('studentName').value = '';
+            document.getElementById('dailyHours').value = '4';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ====================== SUBJECTS ======================
+        function renderPresetSubjects() {
+            let key;
+            if (selectedClass >= 6 && selectedClass <= 8) key = '6-8';
+            else if (selectedClass >= 9 && selectedClass <= 10) key = '9-10';
+            else key = '11-12-science';
+
+            const presets = subjectPresets[key];
+            const container = document.getElementById('presetChips');
+            container.innerHTML = presets.map(name => {
+                const alreadyAdded = subjects.some(s => s.name === name);
+                return `<div class="subject-chip" style="cursor:pointer;${alreadyAdded ? 'opacity:0.4;pointer-events:none;' : ''}" onclick="quickAddSubject('${name}')">+ ${name}</div>`;
+            }).join('');
+
+            // Show stream selector for 11-12
+            if (selectedClass >= 11) {
+                container.innerHTML += `
+                    <div style="width:100%;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                        <span style="font-size:0.82rem;color:#8892b0;align-self:center;">Stream:</span>
+                        <div class="class-chip" style="padding:6px 14px;font-size:0.82rem;" onclick="switchStream('11-12-science')">Science</div>
+                        <div class="class-chip" style="padding:6px 14px;font-size:0.82rem;" onclick="switchStream('11-12-commerce')">Commerce</div>
+                        <div class="class-chip" style="padding:6px 14px;font-size:0.82rem;" onclick="switchStream('11-12-arts')">Arts</div>
+                    </div>`;
+            }
+
+            renderSubjectsList();
+        }
+
+        function switchStream(key) {
+            const presets = subjectPresets[key];
+            const chips = document.getElementById('presetChips');
+            const streamBtns = chips.querySelector('div[style*="width:100%"]');
+            chips.innerHTML = presets.map(name => {
+                const alreadyAdded = subjects.some(s => s.name === name);
+                return `<div class="subject-chip" style="cursor:pointer;${alreadyAdded ? 'opacity:0.4;pointer-events:none;' : ''}" onclick="quickAddSubject('${name}')">+ ${name}</div>`;
+            }).join('');
+            if (selectedClass >= 11) {
+                chips.innerHTML += `
+                    <div style="width:100%;margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                        <span style="font-size:0.82rem;color:#8892b0;align-self:center;">Stream:</span>
+                        <div class="class-chip" style="padding:6px 14px;font-size:0.82rem;" onclick="switchStream('11-12-science')">Science</div>
+                        <div class="class-chip" style="padding:6px 14px;font-size:0.82rem;" onclick="switchStream('11-12-commerce')">Commerce</div>
+                        <div class="class-chip" style="padding:6px 14px;font-size:0.82rem;" onclick="switchStream('11-12-arts')">Arts</div>
+                    </div>`;
+            }
+        }
+
+        function quickAddSubject(name) {
+            if (subjects.some(s => s.name === name)) return;
+            const defaultChapters = { 'Mathematics': 14, 'Science': 16, 'Physics': 14, 'Chemistry': 16, 'Biology': 16, 'English': 12, 'Hindi': 12, 'Social Science': 20, 'Computer Science': 14, 'Computer': 10, 'Sanskrit': 10, 'Accountancy': 12, 'Business Studies': 12, 'Economics': 10, 'History': 16, 'Political Science': 10, 'Geography': 8, 'Physical Education': 8, 'Psychology': 12 };
+            const defaultDiff = { 'Mathematics': 4, 'Physics': 4, 'Chemistry': 3, 'Biology': 3, 'Science': 3, 'English': 2, 'Hindi': 2, 'Sanskrit': 3, 'Social Science': 2, 'Computer Science': 3, 'Computer': 2, 'Accountancy': 4, 'Business Studies': 2, 'Economics': 3, 'History': 2, 'Political Science': 2, 'Geography': 2, 'Physical Education': 1, 'Psychology': 2 };
+            const defaultTopics = {
+                'Mathematics': ['Real Numbers', 'Polynomials', 'Linear Equations', 'Quadratic Equations', 'Arithmetic Progressions', 'Triangles', 'Coordinate Geometry', 'Trigonometry', 'Applications of Trigonometry', 'Circles', 'Constructions', 'Areas Related to Circles', 'Surface Areas & Volumes', 'Statistics', 'Probability'],
+                'Science': ['Chemical Reactions', 'Acids Bases Salts', 'Metals & Non-Metals', 'Carbon Compounds', 'Periodic Classification', 'Life Processes', 'Control & Coordination', 'Reproduction', 'Heredity & Evolution', 'Light', 'Human Eye', 'Electricity', 'Magnetic Effects', 'Sources of Energy', 'Environment', 'Natural Resources'],
+                'Physics': ['Electric Charges & Fields', 'Electrostatic Potential', 'Current Electricity', 'Moving Charges & Magnetism', 'Magnetism & Matter', 'EMI', 'Alternating Current', 'EM Waves', 'Ray Optics', 'Wave Optics', 'Dual Nature of Radiation', 'Atoms', 'Nuclei', 'Semiconductor Electronics'],
+                'Chemistry': ['Solid State', 'Solutions', 'Electrochemistry', 'Chemical Kinetics', 'Surface Chemistry', 'Isolation of Elements', 'p-Block Elements', 'd & f Block Elements', 'Coordination Compounds', 'Haloalkanes & Haloarenes', 'Alcohols Phenols Ethers', 'Aldehydes Ketones', 'Amines', 'Biomolecules', 'Polymers', 'Chemistry in Everyday Life'],
+                'Biology': ['Reproduction in Organisms', 'Sexual Reproduction in Plants', 'Human Reproduction', 'Reproductive Health', 'Inheritance & Variation', 'Molecular Basis of Inheritance', 'Evolution', 'Human Health & Disease', 'Microbes in Human Welfare', 'Biotechnology Principles', 'Biotechnology Applications', 'Organisms & Populations', 'Ecosystem', 'Biodiversity', 'Environmental Issues'],
+                'English': ['Reading Comprehension', 'Note Making', 'Letter Writing', 'Article Writing', 'Report Writing', 'Poetry', 'Prose', 'Grammar - Tenses', 'Grammar - Voice', 'Grammar - Narration', 'Creative Writing', 'Literature'],
+                'Hindi': ['Gadya Khand', 'Kavya Khand', 'Lekhan', 'Vyakaran', 'Patra Lekhan', 'Nibandh', 'Anuched', 'Sandesh Lekhan', 'Suchna Lekhan', 'Vigyapan', 'Kahani Lekhan', 'Apathit Gadyansh'],
+                'Social Science': ['Rise of Nationalism in Europe', 'Nationalism in India', 'Making of Global World', 'Age of Industrialisation', 'Print Culture', 'Resources & Development', 'Forest & Wildlife', 'Water Resources', 'Agriculture', 'Minerals & Energy', 'Manufacturing Industries', 'Lifelines of National Economy', 'Power Sharing', 'Federalism', 'Democracy & Diversity', 'Gender Religion Caste', 'Political Parties', 'Outcomes of Democracy', 'Development', 'Money & Credit'],
+                'Computer Science': ['Python Revision', 'Functions', 'File Handling', 'Data Structures', 'SQL Queries', 'Database Concepts', 'Computer Networks', 'Boolean Algebra', 'Communication Technologies', 'Cyber Security', 'Python Libraries', 'Recursion', 'Sorting Algorithms', 'CSV File Handling'],
+                'Computer': ['Computer Basics', 'Internet & Web', 'HTML', 'Networking', 'Cyber Safety', 'Scratch Programming', 'Spreadsheets', 'Presentations', 'Word Processing', 'Python Basics'],
+                'Accountancy': ['Accounting for Not-for-Profit', 'Accounting for Partnership', 'Reconstitution of Partnership', 'Dissolution of Partnership', 'Accounting for Share Capital', 'Issue of Debentures', 'Redemption of Debentures', 'Financial Statements', 'Cash Flow Statement', 'Analysis of Financial Statements', 'Ratio Analysis', 'Computerised Accounting'],
+                'Business Studies': ['Nature of Management', 'Principles of Management', 'Business Environment', 'Planning', 'Organising', 'Staffing', 'Directing', 'Controlling', 'Financial Management', 'Financial Markets', 'Marketing Management', 'Consumer Protection'],
+                'Economics': ['Indian Economy on Eve of Independence', 'Indian Economy 1950-1990', 'Liberalisation Privatisation', 'Poverty', 'Human Capital Formation', 'Rural Development', 'Employment', 'Infrastructure', 'Environment & Sustainable Dev', 'Comparative Dev Experience'],
+                'Sanskrit': ['Subhashitani', 'Bilvamastakam', 'Daivam', 'Sadachar', 'Vyakaran - Sandhi', 'Vyakaran - Samas', 'Vyakaran - Pratyay', 'Patrarachanam', 'Anuvaad', 'Nibandh'],
+                'History': ['The Rise of Nationalism', 'Writing & City Life', 'Empire & Kingdoms', 'Cultural Developments', 'Changing Traditions', 'Confrontation of Cultures', 'Industrial Revolution', 'Displacing Indigenous People', 'Paths to Modernisation', 'Mahatma Gandhi', 'Framing the Constitution', 'Understanding Partition', 'Peasants and Farmers', 'Colonialism and the City', 'Rebels and the Raj', 'Kings and Chronicles'],
+                'Political Science': ['Power Sharing', 'Federalism', 'Gender Religion Caste', 'Political Parties', 'Outcomes of Democracy', 'Challenges to Democracy', 'Constitution', 'Rights in Constitution', 'Legislature', 'Judiciary'],
+                'Geography': ['Resources & Development', 'Land Soil Water', 'Natural Vegetation', 'Climate', 'Agriculture', 'Mineral & Energy', 'Manufacturing', 'Transport & Communication'],
+                'Physical Education': ['Planning in Sports', 'Sports & Nutrition', 'Yoga & Lifestyle', 'Physical Education & Sports for CWSN', 'Children & Sports', 'Women & Sports', 'Test & Measurement', 'Biomechanics'],
+                'Psychology': ['What is Psychology', 'Methods of Enquiry', 'Biological Basis of Behaviour', 'Human Development', 'Sensory Processes', 'Learning', 'Human Memory', 'Thinking', 'Motivation and Emotion', 'Intelligence', 'Self and Personality', 'Psychological Disorders'],
+            };
+
+            const topics = defaultTopics[name] || [];
+            const chapCount = defaultChapters[name] || topics.length || 10;
+
+            subjects.push({
+                name,
+                chapters: chapCount,
+                completed: 0,
+                difficulty: defaultDiff[name] || 3,
+                examDate: null,
+                topics: topics,
+            });
+            renderPresetSubjects();
+        }
+
+        function addSubject() {
+            const name = document.getElementById('newSubjectName').value.trim();
+            if (!name) { alert('Enter a subject name!'); return; }
+            if (subjects.some(s => s.name === name)) { alert('Subject already added!'); return; }
+
+            const topicsRaw = document.getElementById('newSubjectTopics').value.trim();
+            const topics = topicsRaw ? topicsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+            const chapters = parseInt(document.getElementById('newSubjectChapters').value) || topics.length || 10;
+
+            subjects.push({
+                name,
+                chapters: chapters,
+                completed: parseInt(document.getElementById('newSubjectCompleted').value) || 0,
+                difficulty: parseInt(document.getElementById('newSubjectDiff').value) || 3,
+                examDate: null,
+                topics: topics,
+            });
+            document.getElementById('newSubjectName').value = '';
+            document.getElementById('newSubjectTopics').value = '';
+            renderPresetSubjects();
+        }
+
+        function removeSubject(idx) {
+            subjects.splice(idx, 1);
+            renderPresetSubjects();
+        }
+
+        function editTopics(idx) {
+            const s = subjects[idx];
+            const current = s.topics ? s.topics.join(', ') : '';
+            const input = prompt(`Enter topics for ${s.name} (comma separated):\n\nExample: Algebra, Geometry, Trigonometry`, current);
+            if (input !== null) {
+                const topics = input.split(',').map(t => t.trim()).filter(Boolean);
+                s.topics = topics;
+                if (topics.length && topics.length !== s.chapters) {
+                    if (confirm(`You entered ${topics.length} topics. Update chapter count from ${s.chapters} to ${topics.length}?`)) {
+                        s.chapters = topics.length;
+                    }
+                }
+                renderSubjectsList();
+            }
+        }
+
+        function renderSubjectsList() {
+            const container = document.getElementById('subjectsList');
+            if (!subjects.length) {
+                container.innerHTML = '<p style="color:#666;font-size:0.88rem;font-style:italic;">No subjects added yet. Click the chips above or add manually below.</p>';
+                return;
+            }
+
+            container.innerHTML = `<table>
+                <thead><tr><th>Subject</th><th>Chapters</th><th>Done</th><th>Difficulty</th><th>Topics</th><th></th></tr></thead>
+                <tbody>${subjects.map((s, i) => {
+                    const diffLabels = ['', 'Easy', 'Moderate', 'Medium', 'Hard', 'Very Hard'];
+                    const diffColors = ['', '#00c853', '#66bb6a', '#ffa726', '#ff7043', '#ff4444'];
+                    const topicPreview = s.topics && s.topics.length
+                        ? `<span title="${s.topics.join(', ')}" style="cursor:help;">${s.topics.length} topics</span> <button class="btn btn-danger" style="padding:2px 8px;font-size:0.7rem;" onclick="editTopics(${i})">edit</button>`
+                        : `<button class="btn btn-secondary" style="padding:3px 10px;font-size:0.75rem;" onclick="editTopics(${i})">+ add topics</button>`;
+                    return `<tr>
+                        <td><strong>${s.name}</strong></td>
+                        <td>${s.chapters}</td>
+                        <td>${s.completed}</td>
+                        <td><span style="color:${diffColors[s.difficulty]}">${diffLabels[s.difficulty]}</span></td>
+                        <td>${topicPreview}</td>
+                        <td><button class="btn btn-danger" onclick="removeSubject(${i})">&#10005;</button></td>
+                    </tr>`;
+                }).join('')}</tbody>
+            </table>`;
+        }
+
+        // ====================== EXAM ENTRIES ======================
+        function renderExamEntries() {
+            const container = document.getElementById('examEntries');
+            const defaultDate = new Date();
+            defaultDate.setDate(defaultDate.getDate() + 14);
+            const defaultStr = defaultDate.toISOString().split('T')[0];
+
+            container.innerHTML = subjects.map((s, i) => {
+                const val = s.examDate || defaultStr;
+                return `<div class="exam-entry">
+                    <span style="min-width:140px;font-weight:500;">${s.name}</span>
+                    <input type="date" value="${val}" onchange="subjects[${i}].examDate=this.value" style="flex:1;">
+                    <span style="font-size:0.82rem;color:#8892b0;" id="daysLeft${i}"></span>
+                </div>`;
+            }).join('');
+
+            // Set defaults and show days left
+            subjects.forEach((s, i) => {
+                if (!s.examDate) s.examDate = defaultStr;
+                updateDaysLeft(i);
+            });
+
+            container.querySelectorAll('input[type="date"]').forEach((input, i) => {
+                input.addEventListener('change', () => {
+                    subjects[i].examDate = input.value;
+                    updateDaysLeft(i);
+                });
+            });
+        }
+
+        function updateDaysLeft(i) {
+            const el = document.getElementById('daysLeft' + i);
+            if (!el) return;
+            const today = new Date(); today.setHours(0,0,0,0);
+            const exam = new Date(subjects[i].examDate); exam.setHours(0,0,0,0);
+            const days = Math.ceil((exam - today) / 86400000);
+            el.textContent = days > 0 ? `${days} days left` : 'Exam passed';
+            el.style.color = days <= 7 ? '#ff4444' : '#00d2ff';
+        }
+
+        // ====================== SMART SCHEDULER ======================
+        function getDaysUntilExam(s) {
+            const today = new Date(); today.setHours(0,0,0,0);
+            const exam = new Date(s.examDate); exam.setHours(0,0,0,0);
+            return Math.max(0, Math.ceil((exam - today) / 86400000));
+        }
+
+        function getRemaining(s) { return Math.max(0, s.chapters - s.completed); }
+
+        function getPriorityScore(s) {
+            const daysLeft = getDaysUntilExam(s);
+            const remaining = getRemaining(s);
+            if (remaining === 0) return 0;
+
+            let urgency;
+            if (daysLeft === 0) urgency = 100;
+            else if (daysLeft <= 3) urgency = 80;
+            else if (daysLeft <= 7) urgency = 60;
+            else if (daysLeft <= 14) urgency = 40;
+            else if (daysLeft <= 30) urgency = 25;
+            else urgency = Math.max(5, 50 / (daysLeft / 7));
+
+            const diffW = 1.0 + (s.difficulty - 1) * 0.3;
+            const workload = daysLeft > 0 ? (remaining / daysLeft) * 20 : remaining * 30;
+            const progressPct = s.chapters === 0 ? 100 : (s.completed / s.chapters) * 100;
+            const progressPenalty = (1 - progressPct / 100) * 15;
+
+            return Math.round((urgency * 0.4 + diffW * 10 * 0.2 + workload * 0.25 + progressPenalty * 0.15) * 100) / 100;
+        }
+
+        // Helper: get topic name label for chapters range
+        function getTopicLabel(s, startCh, endCh) {
+            if (s.topics && s.topics.length >= endCh) {
+                const topicNames = s.topics.slice(startCh - 1, endCh);
+                return topicNames.join(', ');
+            }
+            return startCh === endCh ? `Ch ${startCh}` : `Ch ${startCh}-${endCh}`;
+        }
+
+        function generatePlan() {
+            // Save exam dates from step 3
+            const examInputs = document.querySelectorAll('#examEntries input[type="date"]');
+            examInputs.forEach((input, i) => {
+                if (subjects[i]) subjects[i].examDate = input.value;
+            });
+
+            const dailyHours = parseFloat(document.getElementById('dailyHours').value) || 4;
+            const studentName = document.getElementById('studentName').value.trim() || 'Student';
+
+            // Calculate schedule days: until last exam
+            const maxDaysUntilExam = Math.max(...subjects.map(s => getDaysUntilExam(s)));
+            const numDays = Math.max(1, maxDaysUntilExam);
+
+            // Session rules
+            const sessionMinutes = selectedClass <= 8 ? 25 : selectedClass <= 10 ? 35 : 45;
+            const breakMinutes = 10;
+            const sessionHours = sessionMinutes / 60;
+            const sessionsPerDay = Math.floor(dailyHours / ((sessionMinutes + breakMinutes) / 60));
+
+            // Generate day-by-day schedule
+            const today = new Date(); today.setHours(0,0,0,0);
+            const schedule = [];
+            const simProgress = {};
+            subjects.forEach(s => { simProgress[s.name] = s.completed; });
+
+            // Pre-calculate chapters per study day for even spread
+            const subjectPlan = {};
+            subjects.forEach(s => {
+                let studyDays = 0;
+                const examDate = new Date(s.examDate); examDate.setHours(0,0,0,0);
+                for (let d = 0; d < numDays; d++) {
+                    const dt = new Date(today); dt.setDate(today.getDate() + d);
+                    if (dt >= examDate) break;
+                    const dow = dt.getDay();
+                    if (dow === 0) continue; // Sunday = revision day
+                    studyDays++;
+                }
+                studyDays = Math.max(1, studyDays);
+                const remaining = getRemaining(s);
+                subjectPlan[s.name] = {
+                    chaptersPerDay: Math.ceil((remaining / studyDays) * 10) / 10,
+                    remaining,
+                    studyDays,
+                };
+            });
+
+            for (let d = 0; d < numDays; d++) {
+                const currentDate = new Date(today);
+                currentDate.setDate(today.getDate() + d);
+                const dow = currentDate.getDay();
+                const dayName = currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+                // Check exams today
+                const examsToday = subjects.filter(s => {
+                    const ed = new Date(s.examDate); ed.setHours(0,0,0,0);
+                    return currentDate.getTime() === ed.getTime();
+                });
+
+                if (examsToday.length) {
+                    schedule.push({ date: currentDate, dayName, sessions: [], totalHours: 0, isExamDay: true, examSubjects: examsToday.map(s => s.name) });
+                    continue;
+                }
+
+                // Sunday = Weekly Revision + Self Test
+                if (dow === 0) {
+                    const revisionSessions = subjects
+                        .filter(s => simProgress[s.name] > s.completed || simProgress[s.name] > 0)
+                        .slice(0, 4)
+                        .map(s => ({
+                            subject: s.name,
+                            activity: 'Revision & Self-Test',
+                            minutes: Math.round(dailyHours * 60 / Math.min(subjects.length, 4)),
+                            type: 'revision',
+                        }));
+                    schedule.push({ date: currentDate, dayName, sessions: [], totalHours: dailyHours, isRevisionDay: true, revisionSessions });
+                    continue;
+                }
+
+                // Filter subjects: only those with exam AFTER today and chapters remaining
+                const daySubjects = subjects.filter(s => {
+                    const ed = new Date(s.examDate); ed.setHours(0,0,0,0);
+                    return (s.chapters - simProgress[s.name]) > 0 && currentDate < ed;
+                });
+
+                if (!daySubjects.length) {
+                    schedule.push({ date: currentDate, dayName, sessions: [], totalHours: 0 });
+                    continue;
+                }
+
+                // Check exams tomorrow
+                const tomorrow = new Date(currentDate); tomorrow.setDate(currentDate.getDate() + 1);
+                const examTomorrowSubjects = subjects.filter(s => {
+                    const ed = new Date(s.examDate); ed.setHours(0,0,0,0);
+                    return tomorrow.getTime() === ed.getTime();
+                });
+                const examTomorrow = examTomorrowSubjects.map(s => s.name);
+
+                // ===== DAY BEFORE EXAM: FULL REVISION OF ALL TOPICS =====
+                if (examTomorrowSubjects.length) {
+                    const revSessions = [];
+                    let totalMins = 0;
+                    // Give most time to exam-tomorrow subjects for full revision
+                    const revHours = dailyHours;
+                    // Split time among exam-tomorrow subjects
+                    const perSubjectMins = Math.floor((revHours * 60) / examTomorrowSubjects.length);
+
+                    examTomorrowSubjects.forEach(s => {
+                        const allTopics = s.topics && s.topics.length
+                            ? s.topics.join(', ')
+                            : `All ${s.chapters} chapters`;
+                        const numSessions = Math.max(1, Math.round(perSubjectMins / sessionMinutes));
+                        const mins = numSessions * sessionMinutes;
+                        totalMins += mins + (numSessions * breakMinutes);
+
+                        revSessions.push({
+                            subject: s.name,
+                            minutes: mins,
+                            numSessions,
+                            chapters: 'FULL REVISION: ' + allTopics,
+                            priority: 'LAST DAY',
+                            isLastDay: true,
+                            isFullRevision: true,
+                            difficulty: s.difficulty,
+                            score: 999,
+                            allTopics: s.topics || [],
+                        });
+                    });
+
+                    // Also add remaining subjects that still need study (with less time)
+                    const otherSubjects = daySubjects.filter(s => !examTomorrow.includes(s.name));
+                    if (otherSubjects.length && totalMins < dailyHours * 60) {
+                        const leftoverMins = Math.floor((dailyHours * 60 - totalMins) / otherSubjects.length);
+                        otherSubjects.slice(0, 2).forEach(s => {
+                            if (leftoverMins < sessionMinutes) return;
+                            const numSessions = Math.max(1, Math.round(leftoverMins / sessionMinutes));
+                            const mins = numSessions * sessionMinutes;
+
+                            const plan = subjectPlan[s.name];
+                            const remainingNow = s.chapters - simProgress[s.name];
+                            const cph = Math.max(0.3, 1.5 - (s.difficulty - 1) * 0.25);
+                            let chapToday = Math.min(remainingNow, plan.chaptersPerDay, (mins / 60) * cph);
+                            chapToday = Math.max(0.5, Math.round(chapToday * 10) / 10);
+                            chapToday = Math.min(chapToday, remainingNow);
+
+                            const startCh = Math.floor(simProgress[s.name]) + 1;
+                            const endCh = Math.max(startCh, Math.floor(simProgress[s.name] + chapToday));
+                            let chapterLabel = getTopicLabel(s, startCh, endCh);
+                            simProgress[s.name] += chapToday;
+
+                            const score = getPriorityScore(s);
+                            revSessions.push({
+                                subject: s.name,
+                                minutes: mins,
+                                numSessions,
+                                chapters: chapterLabel,
+                                priority: score >= 25 ? 'HIGH' : 'MEDIUM',
+                                isLastDay: false,
+                                difficulty: s.difficulty,
+                                score,
+                            });
+                            totalMins += mins + (numSessions * breakMinutes);
+                        });
+                    }
+
+                    schedule.push({
+                        date: currentDate,
+                        dayName,
+                        sessions: revSessions,
+                        totalHours: Math.round(totalMins / 60 * 10) / 10,
+                        examTomorrow,
+                        isPreExamDay: true,
+                    });
+                    continue;
+                }
+
+                // ===== NORMAL STUDY DAY =====
+                // Score and sort subjects
+                const scored = daySubjects.map(s => ({ s, score: getPriorityScore(s) })).sort((a, b) => b.score - a.score);
+
+                // Max 3-4 subjects per day; mix easy and hard
+                const maxSubjectsPerDay = Math.min(scored.length, selectedClass <= 8 ? 3 : 4);
+                let picked = scored.slice(0, maxSubjectsPerDay).map(x => x.s);
+
+                // If all picked are hard (diff >= 4), swap last with an easier one
+                const allHard = picked.every(s => s.difficulty >= 4);
+                if (allHard && scored.length > maxSubjectsPerDay) {
+                    const easier = scored.find(x => x.s.difficulty < 4 && !picked.includes(x.s));
+                    if (easier) picked[picked.length - 1] = easier.s;
+                }
+
+                // Allocate sessions
+                const totalScore = picked.reduce((sum, s) => sum + Math.max(1, getPriorityScore(s)), 0);
+                const sessions = [];
+                let totalMins = 0;
+
+                picked.forEach(s => {
+                    const score = getPriorityScore(s);
+                    const proportion = Math.max(1, score) / totalScore;
+                    let subjectMins = Math.round(proportion * dailyHours * 60);
+                    subjectMins = Math.min(subjectMins, dailyHours * 60 * 0.5);
+                    subjectMins = Math.max(sessionMinutes, subjectMins);
+                    const numSessions = Math.max(1, Math.round(subjectMins / sessionMinutes));
+                    subjectMins = numSessions * sessionMinutes;
+
+                    // Calculate chapters for today
+                    const plan = subjectPlan[s.name];
+                    const remainingNow = s.chapters - simProgress[s.name];
+                    const cph = Math.max(0.3, 1.5 - (s.difficulty - 1) * 0.25);
+                    const maxByTime = (subjectMins / 60) * cph;
+                    let chapToday = Math.min(remainingNow, plan.chaptersPerDay, maxByTime);
+                    chapToday = Math.max(0.5, Math.round(chapToday * 10) / 10);
+                    chapToday = Math.min(chapToday, remainingNow);
+
+                    const startCh = Math.floor(simProgress[s.name]) + 1;
+                    const endCh = Math.max(startCh, Math.floor(simProgress[s.name] + chapToday));
+                    let chapterLabel = getTopicLabel(s, startCh, endCh);
+
+                    simProgress[s.name] += chapToday;
+
+                    let priority;
+                    if (score >= 40) priority = 'CRITICAL';
+                    else if (score >= 25) priority = 'HIGH';
+                    else if (score >= 15) priority = 'MEDIUM';
+                    else priority = 'LOW';
+
+                    sessions.push({
+                        subject: s.name,
+                        minutes: subjectMins,
+                        numSessions,
+                        chapters: chapterLabel,
+                        priority,
+                        isLastDay: false,
+                        difficulty: s.difficulty,
+                        score,
+                    });
+
+                    totalMins += subjectMins + (numSessions * breakMinutes);
+                });
+
+                schedule.push({
+                    date: currentDate,
+                    dayName,
+                    sessions,
+                    totalHours: Math.round(totalMins / 60 * 10) / 10,
+                    examTomorrow: null,
+                });
+            }
+
+            generatedSchedule = schedule;
+
+            // Show step 4
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step4').classList.remove('hidden');
+
+            renderSummary(studentName, numDays, sessionsPerDay, sessionMinutes, breakMinutes);
+            renderDailyTimetable(schedule, sessionMinutes, breakMinutes);
+            renderWeeklyPlan(schedule);
+            renderChecklist();
+            renderRevisionTracker();
+            renderResources();
+            renderTips();
+            renderMotivation(studentName);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ====================== RENDERERS ======================
+        function renderSummary(name, numDays, sessionsPerDay, sessionMins, breakMins) {
+            const classLevel = selectedClass <= 8 ? 'Class 6-8' : selectedClass <= 10 ? 'Class 9-10' : 'Class 11-12';
+            const technique = selectedClass <= 8 ? studyTechniques['6-8'] : selectedClass <= 10 ? studyTechniques['9-10'] : studyTechniques['11-12'];
+
+            document.getElementById('summaryGreeting').innerHTML = `
+                Hey <strong>${name}</strong>! Here's your personalized study plan for <strong>${classLevel}</strong>.
+                Your sessions are <strong>${sessionMins} minutes</strong> each with <strong>${breakMins}-minute breaks</strong>.
+                <br><em style="color:#ffa726;font-size:0.85rem;">${technique}</em>
+            `;
+
+            const totalChapters = subjects.reduce((sum, s) => sum + getRemaining(s), 0);
+            const nearestExam = Math.min(...subjects.map(s => getDaysUntilExam(s)));
+
+            document.getElementById('summaryBox').innerHTML = `
+                <div class="summary-stat"><div class="num">${subjects.length}</div><div class="label">Subjects</div></div>
+                <div class="summary-stat"><div class="num">${totalChapters}</div><div class="label">Chapters Left</div></div>
+                <div class="summary-stat"><div class="num">${numDays}</div><div class="label">Days to Plan</div></div>
+                <div class="summary-stat"><div class="num">${nearestExam}d</div><div class="label">Nearest Exam</div></div>
+                <div class="summary-stat"><div class="num">${sessionMins}m</div><div class="label">Session Length</div></div>
+                <div class="summary-stat"><div class="num">${selectedTime}</div><div class="label">Study Time</div></div>
+            `;
+        }
+
+        function renderDailyTimetable(schedule, sessionMins, breakMins) {
+            const container = document.getElementById('tab-schedule');
+            container.innerHTML = '<div class="schedule-grid">' + schedule.map(day => {
+                // EXAM DAY
+                if (day.isExamDay) {
+                    return `<div class="day-card" style="border:2px solid #ff4444;background:linear-gradient(135deg,rgba(255,68,68,0.15),rgba(255,107,107,0.08));">
+                        <div class="day-header" style="background:rgba(255,68,68,0.2);">
+                            <span class="day-name">${day.dayName}</span>
+                            <span class="day-total" style="color:#ff6b6b;">EXAM DAY</span>
+                        </div>
+                        <p style="text-align:center;color:#ff6b6b;padding:16px;font-weight:600;font-size:1.05rem;">
+                            ${day.examSubjects.join(', ')}
+                        </p>
+                        <p style="text-align:center;color:#ffa726;padding:0 12px 14px;font-size:0.85rem;font-style:italic;">
+                            You got this! Stay calm and give your best!
+                        </p>
+                    </div>`;
+                }
+
+                // PRE-EXAM DAY (day before exam) — Full revision
+                if (day.isPreExamDay) {
+                    const revSubjects = day.sessions.filter(s => s.isFullRevision);
+                    const otherSessions = day.sessions.filter(s => !s.isFullRevision);
+
+                    let html = `<div class="day-card" style="border:2px solid #ffa726;background:linear-gradient(135deg,rgba(255,167,38,0.12),rgba(255,107,107,0.06));">
+                        <div class="day-header" style="background:rgba(255,167,38,0.15);">
+                            <span class="day-name">${day.dayName}</span>
+                            <span class="day-total" style="color:#ffa726;">PRE-EXAM REVISION</span>
+                        </div>
+                        <div style="background:rgba(255,68,68,0.12);border:1px solid rgba(255,68,68,0.25);border-radius:8px;padding:10px 14px;margin:8px 10px;text-align:center;font-size:0.88rem;color:#ff6b6b;font-weight:500;">
+                            Exam tomorrow: ${day.examTomorrow.join(', ')} — Today is FULL REVISION!
+                        </div>`;
+
+                    revSubjects.forEach(s => {
+                        const topicList = s.allTopics && s.allTopics.length
+                            ? s.allTopics.map((t, i) => `<span style="display:inline-block;padding:3px 10px;margin:3px;border-radius:12px;background:rgba(255,167,38,0.12);border:1px solid rgba(255,167,38,0.2);font-size:0.78rem;color:#ffa726;">${t}</span>`).join('')
+                            : `<span style="color:#9ca3c0;font-size:0.85rem;">All ${s.chapters || ''} chapters</span>`;
+
+                        html += `<div style="padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.04);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                <strong style="color:#ffa726;">${s.subject}</strong>
+                                <span><span class="badge badge-critical">LAST DAY</span> <span style="font-size:0.82rem;color:#9ca3c0;">${s.minutes}m</span></span>
+                            </div>
+                            <div style="font-size:0.82rem;color:#9ca3c0;margin-bottom:4px;">Revise ALL topics:</div>
+                            <div style="line-height:1.8;">${topicList}</div>
+                        </div>`;
+                    });
+
+                    // Other subjects if any
+                    otherSessions.forEach(s => {
+                        const bc = s.priority === 'HIGH' ? 'badge-high' : 'badge-medium';
+                        html += `<div class="session-row">
+                            <span><strong>${s.subject}</strong></span>
+                            <span>${s.minutes}m</span>
+                            <span style="font-size:0.83rem;color:#9ca3c0">${s.chapters}</span>
+                            <span><span class="badge ${bc}">${s.priority}</span></span>
+                        </div>`;
+                    });
+
+                    html += '</div>';
+                    return html;
+                }
+
+                // REVISION DAY (Sunday)
+                if (day.isRevisionDay) {
+                    const revSessions = (day.revisionSessions || []).map(r =>
+                        `<div class="session-row">
+                            <span><strong>${r.subject}</strong></span>
+                            <span>${r.minutes}m</span>
+                            <span style="font-size:0.83rem;color:#ce93d8">${r.activity}</span>
+                            <span><span class="badge badge-revision">REVISION</span></span>
+                        </div>`
+                    ).join('');
+                    return `<div class="day-card" style="border:1px solid rgba(156,39,176,0.3);">
+                        <div class="day-header" style="background:rgba(156,39,176,0.1);">
+                            <span class="day-name">${day.dayName}</span>
+                            <span class="day-total" style="color:#ce93d8;">REVISION + SELF TEST</span>
+                        </div>
+                        ${revSessions}
+                        <p style="text-align:center;color:#9ca3c0;padding:10px;font-size:0.82rem;font-style:italic;">
+                            Revise what you studied this week. Take a short self-test!
+                        </p>
+                    </div>`;
+                }
+
+                if (!day.sessions.length) {
+                    return `<div class="day-card">
+                        <div class="day-header">
+                            <span class="day-name">${day.dayName}</span>
+                            <span class="day-total">No sessions</span>
+                        </div>
+                        <p style="text-align:center;color:#666;padding:12px;font-size:0.85rem;">All caught up!</p>
+                    </div>`;
+                }
+
+                // Exam tomorrow warning
+                const examWarning = day.examTomorrow
+                    ? `<div style="background:rgba(255,68,68,0.15);border:1px solid rgba(255,68,68,0.3);border-radius:8px;padding:8px 12px;margin:6px 10px;text-align:center;font-size:0.85rem;color:#ff6b6b;">
+                        Exam tomorrow: <strong>${day.examTomorrow.join(', ')}</strong> — Focus on revision!
+                    </div>` : '';
+
+                // Build sessions with breaks
+                let sessionsHTML = '';
+                day.sessions.forEach((s, i) => {
+                    const bc = s.priority === 'LAST DAY' ? 'badge-critical' :
+                               s.priority === 'CRITICAL' ? 'badge-critical' :
+                               s.priority === 'HIGH' ? 'badge-high' :
+                               s.priority === 'MEDIUM' ? 'badge-medium' : 'badge-low';
+                    const style = s.isLastDay ? 'border-left:3px solid #ff4444;padding-left:12px;' : '';
+
+                    // Show sessions as blocks
+                    for (let ses = 0; ses < s.numSessions; ses++) {
+                        const sessionLabel = s.numSessions > 1 ? ` (${ses + 1}/${s.numSessions})` : '';
+                        sessionsHTML += `<div class="session-row" style="${style}">
+                            <span><strong>${s.subject}</strong>${sessionLabel}</span>
+                            <span>${sessionMins}m</span>
+                            <span style="font-size:0.83rem;color:#9ca3c0">${ses === 0 ? s.chapters : 'Continue'}</span>
+                            <span><span class="badge ${bc}">${s.priority}</span></span>
+                        </div>`;
+                        // Add break after each session (except last of last subject)
+                        const isLast = (i === day.sessions.length - 1) && (ses === s.numSessions - 1);
+                        if (!isLast) {
+                            sessionsHTML += `<div class="break-row">&#9749; ${breakMins}-minute break</div>`;
+                        }
+                    }
+                });
+
+                return `<div class="day-card">
+                    <div class="day-header">
+                        <span class="day-name">${day.dayName}</span>
+                        <span class="day-total">~${day.totalHours}h</span>
+                    </div>
+                    ${examWarning}
+                    ${sessionsHTML}
+                </div>`;
+            }).join('') + '</div>';
+        }
+
+        function renderWeeklyPlan(schedule) {
+            const container = document.getElementById('tab-weekly');
+            // Group by week
+            const weeks = [];
+            let currentWeek = [];
+            schedule.forEach((day, i) => {
+                currentWeek.push(day);
+                if (day.date && day.date.getDay() === 6 || i === schedule.length - 1) {
+                    weeks.push(currentWeek);
+                    currentWeek = [];
+                }
+            });
+
+            container.innerHTML = weeks.map((week, wi) => {
+                const rows = week.map(day => {
+                    if (day.isExamDay) {
+                        return `<tr><td><strong>${day.dayName}</strong></td><td colspan="3" style="color:#ff6b6b;font-weight:600;">EXAM: ${day.examSubjects.join(', ')}</td></tr>`;
+                    }
+                    if (day.isRevisionDay) {
+                        return `<tr><td><strong>${day.dayName}</strong></td><td colspan="3" style="color:#ce93d8;">Revision + Self-Test Day</td></tr>`;
+                    }
+                    if (!day.sessions.length) {
+                        return `<tr><td><strong>${day.dayName}</strong></td><td colspan="3" style="color:#666;">Free day</td></tr>`;
+                    }
+                    return day.sessions.map((s, si) =>
+                        `<tr>
+                            <td>${si === 0 ? `<strong>${day.dayName}</strong>` : ''}</td>
+                            <td>${s.subject}</td>
+                            <td>${s.chapters}</td>
+                            <td>${s.minutes}m</td>
+                        </tr>`
+                    ).join('');
+                }).join('');
+
+                return `<h3 style="color:#00d2ff;margin:16px 0 10px;font-size:1rem;">Week ${wi + 1}</h3>
+                    <table><thead><tr><th>Day</th><th>Subject</th><th>Topic</th><th>Duration</th></tr></thead>
+                    <tbody>${rows}</tbody></table>`;
+            }).join('');
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('tab-checklist');
+            container.innerHTML = '<p style="color:#9ca3c0;margin-bottom:12px;font-size:0.88rem;">Track your progress! Check off chapters as you complete them.</p>';
+
+            subjects.forEach(s => {
+                let html = `<div class="checklist-subject">${s.name} (${s.chapters} chapters)</div>`;
+                for (let c = 1; c <= s.chapters; c++) {
+                    const done = c <= s.completed;
+                    const topicName = s.topics && s.topics[c - 1] ? s.topics[c - 1] : `Chapter ${c}`;
+                    html += `<div class="checklist-item ${done ? 'checked' : ''}">
+                        <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleCheck(this)">
+                        <label>${c}. ${topicName}</label>
+                    </div>`;
+                }
+                container.innerHTML += html;
+            });
+        }
+
+        function toggleCheck(el) {
+            el.parentElement.classList.toggle('checked', el.checked);
+        }
+
+        function renderRevisionTracker() {
+            const container = document.getElementById('tab-revision');
+            container.innerHTML = '<p style="color:#9ca3c0;margin-bottom:12px;font-size:0.88rem;">Revision schedule based on spaced repetition. Revise on these days for better retention!</p>';
+
+            const today = new Date(); today.setHours(0,0,0,0);
+
+            container.innerHTML += '<div class="revision-grid">' + subjects.map(s => {
+                const daysLeft = getDaysUntilExam(s);
+                const remaining = getRemaining(s);
+                if (remaining === 0) {
+                    return `<div class="revision-card"><h4>${s.name}</h4><p class="revision-dates" style="color:#00c853;">All chapters done! Focus on full revision.</p></div>`;
+                }
+
+                // Spaced revision: after every 3 chapters, do a revision
+                // Plus a final revision 2 days before exam, and 1 day before exam
+                const revDates = [];
+                const examDate = new Date(s.examDate); examDate.setHours(0,0,0,0);
+
+                // Mid-way revision
+                const midDays = Math.floor(daysLeft / 2);
+                if (midDays > 2) {
+                    const midDate = new Date(today); midDate.setDate(today.getDate() + midDays);
+                    revDates.push(`${midDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} — Mid-way revision`);
+                }
+
+                // 3 days before exam
+                const d3 = new Date(examDate); d3.setDate(examDate.getDate() - 3);
+                if (d3 > today) revDates.push(`${d3.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} — Formula/key concepts revision`);
+
+                // 1 day before exam
+                const d1 = new Date(examDate); d1.setDate(examDate.getDate() - 1);
+                if (d1 > today) revDates.push(`${d1.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} — Final revision + practice`);
+
+                // Every Sunday is revision (already in schedule)
+                revDates.push('Every Sunday — Weekly revision & self-test');
+
+                return `<div class="revision-card">
+                    <h4>${s.name} <span style="font-size:0.8rem;font-weight:400;color:#8892b0;">(${daysLeft}d until exam)</span></h4>
+                    <div class="revision-dates">${revDates.map(r => `&#128197; ${r}`).join('<br>')}</div>
+                </div>`;
+            }).join('') + '</div>';
+        }
+
+        function renderResources() {
+            const container = document.getElementById('tab-resources');
+            const classLevel = selectedClass <= 8 ? '6-8' : selectedClass <= 10 ? '9-10' : '11-12';
+
+            container.innerHTML = subjects.map(s => {
+                const channels = youtubeChannels[s.name] || ['Vedantu', 'Physics Wallah', 'Khan Academy'];
+
+                let focusArea = '';
+                if (classLevel === '6-8') focusArea = 'Focus on: Reading chapters carefully, making colorful notes, solving NCERT exercises';
+                else if (classLevel === '9-10') focusArea = 'Focus on: NCERT back exercises, diagrams, important derivations, sample papers';
+                else focusArea = 'Focus on: Conceptual understanding, numericals, PYQs, mock tests, formula sheets';
+
+                const techniques = [];
+                if (s.difficulty >= 4) techniques.push('Use Pomodoro: 45 min study + 10 min break');
+                if (s.difficulty >= 3) techniques.push('Make formula/concept flashcards');
+                techniques.push('Write summary notes after each chapter');
+                techniques.push('Practice previous year questions');
+                if (classLevel !== '6-8') techniques.push('Attempt timed mock tests weekly');
+
+                return `<div class="resource-card">
+                    <h4>${s.name}</h4>
+                    <p style="font-size:0.85rem;color:#ffa726;margin-bottom:8px;">${focusArea}</p>
+                    <ul class="resource-list">
+                        <li><strong>YouTube:</strong> ${channels.join(', ')}</li>
+                        ${techniques.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                </div>`;
+            }).join('');
+        }
+
+        function renderTips() {
+            const container = document.getElementById('tab-tips');
+            const tips = [];
+
+            // Urgent subjects
+            const urgent = subjects.filter(s => getDaysUntilExam(s) <= 7 && getRemaining(s) > 0);
+            if (urgent.length) tips.push({ type: 'urgent', text: `URGENT: ${urgent.map(s => s.name).join(', ')} have exams within 7 days! Give them maximum focus.` });
+
+            // Hard subjects with low progress
+            const hardBehind = subjects.filter(s => s.difficulty >= 4 && (s.completed / s.chapters) < 0.5);
+            if (hardBehind.length) tips.push({ type: 'warning', text: `${hardBehind.map(s => s.name).join(', ')} are difficult subjects with low progress. Dedicate focused sessions.` });
+
+            // Good progress
+            const goodProg = subjects.filter(s => (s.completed / s.chapters) >= 0.75);
+            if (goodProg.length) tips.push({ type: 'success', text: `Great progress on ${goodProg.map(s => s.name).join(', ')}! Shift to revision and practice problems.` });
+
+            // Overloaded
+            const overloaded = subjects.filter(s => getDaysUntilExam(s) > 0 && getRemaining(s) / getDaysUntilExam(s) > 3);
+            if (overloaded.length) tips.push({ type: 'warning', text: `Overload risk: ${overloaded.map(s => s.name).join(', ')}. Prioritize important topics first.` });
+
+            if (!tips.length) tips.push({ type: 'success', text: "You're on track! Keep up the consistent study schedule." });
+
+            // General tips based on class level
+            if (selectedClass <= 8) {
+                tips.push({ type: 'info', text: 'Read each chapter at least twice. First for understanding, second for notes.' });
+                tips.push({ type: 'info', text: 'Use colored pens to make your notes fun and memorable!' });
+            } else if (selectedClass <= 10) {
+                tips.push({ type: 'info', text: 'Solve all NCERT back-exercise questions — most exam questions come from there.' });
+                tips.push({ type: 'info', text: 'Practice diagrams daily for Science. Neatly labeled diagrams score extra marks!' });
+            } else {
+                tips.push({ type: 'info', text: 'Solve previous year papers under timed conditions to build exam stamina.' });
+                tips.push({ type: 'info', text: 'Make a formula sheet for each subject and revise it daily before sleeping.' });
+            }
+
+            tips.push({ type: 'info', text: `Study during your preferred time (${selectedTime}) for maximum focus and retention.` });
+            tips.push({ type: 'info', text: 'Follow the Pomodoro technique: Study, break, study, break. Consistency wins!' });
+
+            const typeColors = { urgent: '#ff4444', warning: '#ffa726', success: '#00c853', info: '#00d2ff' };
+            const typeIcons = { urgent: '&#9888;', warning: '&#9888;', success: '&#10004;', info: '&#128161;' };
+
+            container.innerHTML = tips.map(t => `
+                <div style="padding:12px 16px;border-radius:10px;margin-bottom:8px;background:rgba(${t.type === 'urgent' ? '255,68,68' : t.type === 'warning' ? '255,167,38' : t.type === 'success' ? '0,200,83' : '0,210,255'},0.1);border:1px solid ${typeColors[t.type]}33;color:${typeColors[t.type]};font-size:0.9rem;">
+                    ${typeIcons[t.type]} ${t.text}
+                </div>
+            `).join('');
+        }
+
+        function renderMotivation(name) {
+            const quote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+            document.getElementById('motivationBox').innerHTML = `
+                <div class="emoji">&#127775;</div>
+                <div class="quote">"${quote}"</div>
+                <p style="margin-top:14px;color:#9ca3c0;font-size:0.88rem;">Keep going, ${name}! Every small step counts.</p>
+            `;
+        }
+
+        function switchTab(name, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            el.classList.add('active');
+        }
+
+        // ====================== DEMO ======================
+        function loadDemo() {
+            selectedClass = 10;
+            document.querySelectorAll('.class-chip').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.class-chip')[4].classList.add('active'); // 10th
+
+            selectTime(document.querySelectorAll('.time-chip')[2], 'evening'); // evening
+
+            document.getElementById('studentName').value = 'Aarav';
+            document.getElementById('dailyHours').value = '5';
+
+            subjects = [
+                { name: 'Mathematics', chapters: 15, completed: 4, difficulty: 4, examDate: null, topics: ['Real Numbers','Polynomials','Linear Equations','Quadratic Equations','Arithmetic Progressions','Triangles','Coordinate Geometry','Trigonometry','Applications of Trigonometry','Circles','Constructions','Areas Related to Circles','Surface Areas & Volumes','Statistics','Probability'] },
+                { name: 'Science', chapters: 16, completed: 6, difficulty: 3, examDate: null, topics: ['Chemical Reactions','Acids Bases Salts','Metals & Non-Metals','Carbon Compounds','Periodic Classification','Life Processes','Control & Coordination','Reproduction','Heredity & Evolution','Light','Human Eye','Electricity','Magnetic Effects','Sources of Energy','Environment','Natural Resources'] },
+                { name: 'English', chapters: 12, completed: 5, difficulty: 2, examDate: null, topics: ['Reading Comprehension','Note Making','Letter Writing','Article Writing','Report Writing','Poetry','Prose','Grammar - Tenses','Grammar - Voice','Grammar - Narration','Creative Writing','Literature'] },
+                { name: 'Social Science', chapters: 20, completed: 8, difficulty: 2, examDate: null, topics: ['Rise of Nationalism in Europe','Nationalism in India','Making of Global World','Age of Industrialisation','Print Culture','Resources & Development','Forest & Wildlife','Water Resources','Agriculture','Minerals & Energy','Manufacturing Industries','Lifelines of National Economy','Power Sharing','Federalism','Democracy & Diversity','Gender Religion Caste','Political Parties','Outcomes of Democracy','Development','Money & Credit'] },
+                { name: 'Hindi', chapters: 12, completed: 3, difficulty: 2, examDate: null, topics: ['Gadya Khand','Kavya Khand','Lekhan','Vyakaran','Patra Lekhan','Nibandh','Anuched','Sandesh Lekhan','Suchna Lekhan','Vigyapan','Kahani Lekhan','Apathit Gadyansh'] },
+            ];
+
+            // Set exam dates spread over next 3 weeks
+            const today = new Date();
+            const dates = [18, 20, 22, 25, 27]; // days from now
+            subjects.forEach((s, i) => {
+                const d = new Date(today); d.setDate(today.getDate() + dates[i]);
+                s.examDate = d.toISOString().split('T')[0];
+            });
+
+            goToStep2();
+        }
+    </script>
+</body>
+</html>
